@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mini Juego HTML</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        margin: 0;
+        background: #0f172a;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+    canvas {
+        display: block;
+        margin: auto;
+        background: #020617;
+    }
+    #score {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        color: #38bdf8;
+        font-size: 20px;
+    }
+</style>
+</head>
+<body>
+
+<div id="score">Puntos: 0</div>
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let score = 0;
+let gameOver = false;
+
+const player = {
+    x: canvas.width / 2 - 25,
+    y: canvas.height - 80,
+    w: 50,
+    h: 50,
+    speed: 8
+};
+
+let enemies = [];
+
+function createEnemy() {
+    enemies.push({
+        x: Math.random() * (canvas.width - 40),
+        y: -40,
+        size: 40,
+        speed: 3 + Math.random() * 4
+    });
+}
+
+setInterval(createEnemy, 800);
+
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") player.x -= player.speed;
+    if (e.key === "ArrowRight") player.x += player.speed;
+});
+
+canvas.addEventListener("touchmove", e => {
+    player.x = e.touches[0].clientX - player.w / 2;
+});
+
+function update() {
+    if (gameOver) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Jugador
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+
+    enemies.forEach((e, i) => {
+        e.y += e.speed;
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(e.x, e.y, e.size, e.size);
+
+        // Colisión
+        if (
+            e.x < player.x + player.w &&
+            e.x + e.size > player.x &&
+            e.y < player.y + player.h &&
+            e.y + e.size > player.y
+        ) {
+            gameOver = true;
+            alert("💀 Game Over\nPuntos: " + score);
+            location.reload();
+        }
+
+        if (e.y > canvas.height) {
+            enemies.splice(i, 1);
+            score++;
+            document.getElementById("score").innerText = "Puntos: " + score;
+        }
+    });
+
+    requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
